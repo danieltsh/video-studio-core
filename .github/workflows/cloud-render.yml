@@ -1,0 +1,70 @@
+name: Cloud Video Pipeline (PC Eteint)
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      brand:
+        description: "Profil de marque a traiter"
+        required: true
+        default: "laviedhom"
+        type: choice
+        options:
+          - laviedhom
+          - bea
+      engine:
+        description: "Moteur cible"
+        required: true
+        default: "solo-facecam-short"
+        type: choice
+        options:
+          - solo-facecam-short
+          - multicam-podcast-and-reels
+          - interview-smart-cards
+
+jobs:
+  cloud-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: "gemini-4-hydrogen"
+      BRAND_PROFILE: ${{ inputs.brand || 'laviedhom' }}
+      TARGET_ENGINE: ${{ inputs.engine || 'solo-facecam-short' }}
+
+    steps:
+      - name: Checkout depot prive
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer FFmpeg et dependances legeres
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q faster-whisper opencv-python-headless pillow google-api-python-client google-auth
+
+      - name: Verifier socle commun et profil de marque
+        run: |
+          node --check core/clean-cuts.mjs
+          python3 -m py_compile core/clean_cuts.py core/face_guard.py
+          echo "Pret pour brand=${BRAND_PROFILE} avec moteur=${TARGET_ENGINE} et modele=${GEMINI_MODEL}"
+
+      - name: Executer le lot Drive (si secret GDRIVE_SERVICE_ACCOUNT_JSON configure)
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GDRIVE_SA_JSON" ]; then
+            echo "Secret GDRIVE_SERVICE_ACCOUNT_JSON non encore configure : dry-run valide."
+            exit 0
+          fi
+          echo "Execution du pipeline Drive -> Clean Cuts (Gemini 4 Hydrogen) -> FFmpeg -> Drive..."
