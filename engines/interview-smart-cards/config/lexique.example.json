@@ -1,0 +1,34 @@
+{
+  "_doc": "Corrections appliquées mot à mot après la transcription (clé en minuscules, sans ponctuation). 'l'' en tête est conservé. 'remplacements_phrases' corrige des suites de mots.",
+  "mots": {
+    "essec": "ICHEC",
+    "ichec": "ICHEC",
+    "ishec": "ICHEC",
+    "ichek": "ICHEC",
+    "ichecec": "ICHEC",
+    "bidiplomation": "bi-diplomation",
+    "kedge": "ÉCAM",
+    "kedje": "ÉCAM",
+    "ecam": "ÉCAM",
+    "écam": "ÉCAM",
+    "adlin": "Adelin",
+    "adline": "Adelin",
+    "adeline": "Adelin",
+    "wabi": "Wabee",
+    "wabbi": "Wabee",
+    "wabee": "Wabee",
+    "dating": "meeting",
+    "bea": "béa",
+    "béa": "béa",
+    "odoo": "Odoo",
+    "arcwide": "Arcwide",
+    "agitech": "Agitech"
+  },
+  "mots_casse_exacte": {"ECHEC": "ICHEC", "ESSEC": "ICHEC", "ECAM": "ÉCAM"},
+  "remplacements_phrases": {
+    "speed dating": "speed meeting",
+    "business analyse": "Business Analysis"
+  },
+  "mots_masques": ["euh", "heu", "hum", "mmm-hmm", "mmm"],
+  "prompt_whisper": "Interview béa, Master Business Analysis ICHEC ÉCAM, alternance, speed meeting, Adelin, Daniel, Wabee, Arcwide, Agitech, Odoo, ERP, soft skills, LinkedIn."
+}

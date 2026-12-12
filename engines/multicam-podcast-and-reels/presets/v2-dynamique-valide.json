@@ -1,0 +1,98 @@
+{
+  "name": "v2-dynamique-valide",
+  "status": "MIS_A_JOUR_DATA_DRIVEN_2026-11-27",
+  "referenceClip": "V2_dynamique_48s_plus-nul-de-la-salle-boxe.mp4",
+  "format": "1080x1920 plein ecran 9:16, 30 fps, H.264 High CRF 18, AAC 192k, bt709",
+  "colorimetry": {
+    "mode": "none_passthrough",
+    "defaultNoColorGrading": true,
+    "forbidAllColorFilters": true,
+    "forbidTonemap": true,
+    "forbidLut": true,
+    "forbidEqFilter": true,
+    "hdrMode": "passthrough_source_colorspace",
+    "hdrToSdrFilter": null,
+    "note": "Regle permanente verrouillee 2026-12-01 : aucune colorimetrie, aucun tonemap, aucun eq/LUT/unsharp par defaut. Conserver l'image 100% naturelle et l'espace colorimetrique d'origine (HLG 10-bit passthrough si source HLG, bt709 si SDR), sauf demande explicite."
+  },
+  "durationStrategy": {
+    "shortPunchySec": [25, 38],
+    "longStorySec": [62, 85],
+    "avoidDeadZoneSec": [40, 59],
+    "note": "Donnees TikTok 3 mois (134 videos) : 40-59s = 263 vues medianes (4% >700v) vs 60s+ = 817 vues medianes (67% >700v) et 25-39s = 484 vues moy."
+  },
+  "targetDurationSec": [25, 85],
+  "maxDurationSec": 85,
+  "neverCutFinalSentence": true,
+  "endPhraseSafetyPadSec": 0.45,
+  "cutIntervalSec": [2.2, 3.4],
+  "openingRule": {
+    "forbidStaticCardAtStart": true,
+    "forbidBlackFrameAtStart": true,
+    "forbidFillerFirstWords": true,
+    "requireHumanFaceAtZeroSec": true,
+    "requireOpening10WordsWhisperCheck": true,
+    "note": "10/10 videos TikTok decrochent a 0:01-0:02 ; jamais de carton bleu nuit statique sans visage a t=0 (2.7% completion observe)."
+  },
+  "transitions": {
+    "style": "fluide et dynamique (smooth_zoom / fade / slide subtil + Ken Burns continu)",
+    "durationMs": 240,
+    "durationFrames30fps": 7,
+    "kenBurnsScaleDelta": 0.035,
+    "easing": "spring / cubic-bezier ease-out"
+  },
+  "framing": {
+    "noCroppedFaces": true,
+    "noEmptyFrames": true,
+    "forbidBlindWideOther": true,
+    "soloMinCropWidth1080p": 540,
+    "soloDefaultCropWidth1080p": 608,
+    "safeFaceMarginPct": 15,
+    "requirePerShotVisualQC": true
+  },
+  "splitScreen2UpSharePct": [25, 35],
+  "insertCardsCount": 1,
+  "insertCardDurationSec": 1.6,
+  "insertCardMinStartSec": 3.5,
+  "hookRibbon": {
+    "style": "ruban biseaute haut-gauche blanc + bleu Laviedhom #004E7E",
+    "y": 130,
+    "startSec": 0.0,
+    "endSec": 3.0
+  },
+  "watermark": {
+    "text": "FRENCH TALK / LAVIEDHOM",
+    "position": "haut-droite",
+    "opacity": 0.34
+  },
+  "subtitles": {
+    "font": "Montserrat ExtraBold",
+    "size": 74,
+    "case": "UPPERCASE",
+    "color": "#FFFFFF",
+    "outlineColor": "#0A1520",
+    "outlinePx": 5,
+    "positionY": 1360,
+    "split2UpPositionY": 1030,
+    "maxWordsPerChunk": 3,
+    "maxCharsPerChunk": 17,
+    "emphasisColorExclusive": "#004E7E",
+    "emphasisMode": "pilule arrondie derriere le mot-cle uniquement (contraste 8.8:1)",
+    "emphasisFallbackTextOnly": "#5A8BA8",
+    "emphasisDensityPct": 25,
+    "popAnimation": "94% -> 100% spring fluide"
+  },
+  "audio": {
+    "voiceLoudnormLUFS": -14,
+    "backgroundMusicEnabled": false,
+    "musicVolDb": null,
+    "musicSidechainRatio": null,
+    "insertSfx": "whoosh grave subtil (-10 dB, 0.28 s)",
+    "note": "Musique de fond desactivee par defaut (demande Dany 2026-11-29) : voix pure broadcast -14 LUFS."
+  },
+  "studioReview": {
+    "enabled": true,
+    "platform": "Video Studio Core (Local)",
+    "webUrl": "http://localhost:3456",
+    "exportModule": "core/studio-export.mjs"
+  }
+}

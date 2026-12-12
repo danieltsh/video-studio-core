@@ -1,0 +1,30 @@
+{
+  "id": "example-brand",
+  "name": "Ma Marque",
+  "handle": "@mon_compte",
+  "primaryColor": "#004E7E",
+  "textColor": "#FFFFFF",
+  "fontBold": "Poppins-Bold.ttf",
+  "fontExtraBold": "Poppins-ExtraBold.ttf",
+  "watermark": {
+    "enabled": true,
+    "text": "@mon_compte",
+    "position": "top-right"
+  },
+  "audio": {
+    "targetLufs": -14,
+    "backgroundMusicByDefault": false
+  },
+  "color": {
+    "naturalPassthrough": true,
+    "colorCorrection": false
+  },
+  "cleaning": {
+    "removeRetakes": true,
+    "geminiModel": "gemini-3.5-flash-lite",
+    "maxInternalSilenceSec": 0.6,
+    "tailMarginSec": 0.4,
+    "faceGuardYuNet": true
+  },
+  "defaultEngine": "solo-facecam-short"
+}

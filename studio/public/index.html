@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laviedhom Studio Montage V2 — Éditeur &amp; Calendrier Social</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ==================== TOP GLOBAL HEADER ==================== -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand-logo">L</div>
+      <div class="main-nav-switch" id="mainAppViewSwitch">
+        <button class="nav-pill active" data-appview="editor">Éditeur Clip</button>
+        <button class="nav-pill" data-appview="calendar">Calendrier Social <span id="calBadgeCount" class="pill-count">0</span></button>
+      </div>
+
+      <div id="editorProjectPicker" class="project-picker">
+        <select id="filterBrand" class="select-compact" title="Filtrer par type de projet">
+          <option value="all">Tous</option>
+          <option value="custom-video">Vidéos importées</option>
+          <option value="laviedhom-short">Shorts Laviedhom</option>
+          <option value="laviedhom-podcast">Podcasts 16:9</option>
+          <option value="bea-short">Shorts béa</option>
+          <option value="bea-long">Longs béa</option>
+        </select>
+        <select id="projectSelect" class="select-main"></select>
+        <label class="btn btn-secondary btn-sm file-btn" id="btnImportNewVideoLabel" title="Importer une vidéo locale (MP4, MOV, WebM) pour la monter et ajouter des sous-titres">
+          + Importer vidéo
+          <input type="file" id="topImportVideoInput" accept="video/*" hidden />
+        </label>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div id="editorHistoryBar" class="row-gap">
+        <button id="btnUndo" class="btn-icon" title="Annuler (Ctrl+Z)" disabled>↶</button>
+        <button id="btnRedo" class="btn-icon" title="Rétablir (Ctrl+Y)" disabled>↷</button>
+      </div>
+      <span id="statusBadge" class="status-badge">Prêt</span>
+      <button id="btnSaveOnly" class="btn btn-ghost btn-sm">Enregistrer</button>
+      <label class="chk-inline" title="Mettre aussi à jour le MP4 final de livraison">
+        <input type="checkbox" id="chkOverwriteFinal" checked />
+        <span>MAJ livrable</span>
+      </label>
+      <button id="btnRenderVideo" class="btn btn-secondary btn-sm">Exporter / Rendre MP4</button>
+      <button id="btnOpenScheduleFromEditor" class="btn btn-primary btn-sm">+ Programmer post</button>
+    </div>
+  </header>
+
+  <!-- ==================== VUE 1 : ÉDITEUR TYPE OPUSCLIP ==================== -->
+  <div id="appViewEditor" class="editor-shell">
+    <div class="editor-upper">
+      <!-- 1. LEFT ICON RAIL (CAPTURE 5 OPUSCLIP) -->
+      <aside class="icon-rail" id="leftIconRail">
+        <button class="rail-btn active" data-panel="captions">
+          <span class="rail-ico">CC</span><span>Captions</span>
+        </button>
+        <button class="rail-btn" data-panel="library">
+          <span class="rail-ico">☁</span><span>My library</span>
+        </button>
+        <button class="rail-btn" data-panel="brandkit">
+          <span class="rail-ico">◈</span><span>Brand kit</span>
+        </button>
+        <button class="rail-btn" data-panel="broll">
+          <span class="rail-ico">▣</span><span>B-roll</span>
+        </button>
+        <button class="rail-btn" data-panel="hook">
+          <span class="rail-ico">⚡</span><span>Hook</span>
+        </button>
+        <button class="rail-btn" data-panel="transitions">
+          <span class="rail-ico">⋈</span><span>Transitions</span>
+        </button>
+        <button class="rail-btn" data-panel="text">
+          <span class="rail-ico">T</span><span>Text</span>
+        </button>
+        <button class="rail-btn" data-panel="graphics">
+          <span class="rail-ico">◎</span><span>Graphics</span>
+        </button>
+        <button class="rail-btn" data-panel="audio">
+          <span class="rail-ico">♫</span><span>Audio</span>
+        </button>
+        <button class="rail-btn" data-panel="covers">
+          <span class="rail-ico">🖼</span><span>Covers</span>
+        </button>
+      </aside>
+
+      <!-- 2. LEFT DRAWER PANEL (CONTENU DE L'OUTIL ACTIF) -->
+      <section class="drawer-panel">
+        <!-- PANEL : CAPTIONS -->
+        <div class="tool-pane active" id="pane-captions">
+          <div class="pane-header">
+            <h3>Captions &amp; Orthographe</h3>
+            <div class="row-gap">
+              <label class="chk-inline"><input type="checkbox" id="chkShowCaptions" checked /><span>Afficher</span></label>
+              <select id="exportSubSelect" class="select-compact" title="Exporter les sous-titres">
+                <option value="">Exporter...</option>
+                <option value="srt">.SRT</option>
+                <option value="vtt">.VTT</option>
+                <option value="txt">.TXT</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Génération IA Whisper + Ajout / Suppression rapide -->
+          <div class="subcard whisper-card">
+            <div class="row-between">
+              <span class="sub-label">Sous-titres IA &amp; Création</span>
+              <div class="row-gap">
+                <select id="whisperLangSelect" class="select-compact" title="Langue de transcription">
+                  <option value="fr">FR</option>
+                  <option value="en">EN</option>
+                </select>
+                <select id="whisperMaxWordsSelect" class="select-compact" title="Mots max par sous-titre">
+                  <option value="2">2 mots</option>
+                  <option value="3" selected>3 mots</option>
+                  <option value="4">4 mots</option>
+                  <option value="6">6 mots</option>
+                </select>
+              </div>
+            </div>
+            <button id="btnTranscribeWhisper" class="btn btn-primary btn-sm mt-6" style="width:100%;">
+              ✨ Générer les sous-titres auto (Whisper)
+            </button>
+            <div class="row-gap mt-6">
+              <button id="btnAddSubtitlePlayhead" class="btn btn-secondary btn-sm flex-1" title="Insérer un sous-titre à la position actuelle du lecteur">
+                + Ajouter au curseur
+              </button>
+              <button id="btnClearAllSubtitles" class="btn btn-danger btn-sm" title="Supprimer tous les sous-titres de cette vidéo">
+                🗑 Tout supprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="subcard mt-8">
+            <div class="sub-label">Presets de style (comme Opus)</div>
+            <div id="captionPresetsGrid" class="preset-grid mt-6"></div>
+            <div class="row-gap mt-8">
+              <div class="field flex-1">
+                <label>Taille (px)</label>
+                <input id="capSizeInput" type="number" min="36" max="110" value="72" class="input" />
+              </div>
+              <div class="field flex-1">
+                <label>Position</label>
+                <select id="capPosSelect" class="input">
+                  <option value="auto">Auto (anti-UI + split)</option>
+                  <option value="bottom">Bas</option>
+                  <option value="middle">Milieu</option>
+                  <option value="top">Haut</option>
+                  <option value="custom">Libre (glissé)</option>
+                </select>
+              </div>
+              <div class="field" style="width:74px;">
+                <label>Accent</label>
+                <input id="capAccentColor" type="color" value="#004E7E" class="color-picker" />
+              </div>
+            </div>
+          </div>
+
+          <div class="subcard mt-8">
+            <div class="sub-label">Corriger un nom partout + Dictionnaire</div>
+            <div class="row-gap mt-6">
+              <input id="findWordInput" type="text" class="input" placeholder="Faute (ex: Miché)" />
+              <input id="replaceWordInput" type="text" class="input" placeholder="Vrai nom (ex: Michee)" />
+            </div>
+            <div class="row-between mt-6">
+              <label class="chk-inline"><input type="checkbox" id="chkSaveLexique" checked /><span>Mémoriser au lexique</span></label>
+              <button id="btnReplaceAllWords" class="btn btn-secondary btn-sm">Remplacer</button>
+            </div>
+          </div>
+
+          <div class="row-between mt-10">
+            <span class="sub-label">Script (<span id="subCount">0</span> segments)</span>
+            <input id="subFilterInput" type="text" class="input input-sm" placeholder="Rechercher..." />
+          </div>
+          <div id="subtitlesList" class="subtitles-list mt-6"></div>
+        </div>
+
+        <!-- PANEL : MY LIBRARY -->
+        <div class="tool-pane" id="pane-library">
+          <div class="pane-header">
+            <h3>My library</h3>
+            <label class="btn btn-primary btn-sm file-btn">
+              + Importer fichier
+              <input type="file" id="libUploadInput" accept="image/*,video/*,audio/*" hidden />
+            </label>
+          </div>
+          <div class="segmented mt-6" id="libFilterTabs">
+            <button class="seg-btn active" data-ltype="all">Tout</button>
+            <button class="seg-btn" data-ltype="image">Images</button>
+            <button class="seg-btn" data-ltype="audio">Audio</button>
+            <button class="seg-btn" data-ltype="video">Vidéos</button>
+          </div>
+          <div id="myLibraryGrid" class="gallery-grid mt-10"></div>
+        </div>
+
+        <!-- PANEL : BRAND KIT -->
+        <div class="tool-pane" id="pane-brandkit">
+          <div class="pane-header">
+            <h3>Brand kits</h3>
+          </div>
+          <p class="card-hint">Applique en 1 clic ta charte complète (police, couleur de pilule, filigrane).</p>
+          <div id="brandKitsList" class="items-stack mt-8"></div>
+          <div class="subcard mt-12">
+            <div class="sub-label">Créer un Brand Kit personnalisé</div>
+            <div class="field mt-6">
+              <label>Nom du kit</label>
+              <input id="newKitName" type="text" class="input" placeholder="Ex: Série Invités VIP" />
+            </div>
+            <div class="row-gap mt-6">
+              <div class="field flex-1">
+                <label>Couleur pilule</label>
+                <input id="newKitAccent" type="color" value="#004E7E" class="color-picker" />
+              </div>
+              <div class="field flex-1">
+                <label>Watermark haut</label>
+                <input id="newKitWmTop" type="text" class="input" placeholder="LAVIEDHOM" />
+              </div>
+            </div>
+            <button id="btnCreateBrandKit" class="btn btn-secondary btn-sm mt-8">Enregistrer ce Brand Kit</button>
+          </div>
+        </div>
+
+        <!-- PANEL : B-ROLL -->
+        <div class="tool-pane" id="pane-broll">
+          <div class="pane-header">
+            <h3>B-Roll (<span id="brollCount">0</span>)</h3>
+            <button id="btnAddBrollPlayhead" class="btn btn-primary btn-sm">+ Ajouter au curseur</button>
+          </div>
+          <p class="card-hint">Remplace une image B-roll qui ne te plaît pas, passe-la en Plein écran ou Carte flottante, ou supprime-la.</p>
+          <div id="brollsList" class="items-stack mt-8"></div>
+        </div>
+
+        <!-- PANEL : HOOK -->
+        <div class="tool-pane" id="pane-hook">
+          <div class="pane-header">
+            <h3>Hook d'ouverture (0 – 3 s)</h3>
+          </div>
+          <div id="lvhHookEditor" class="subcard">
+            <div class="row-between">
+              <strong>Ruban / Titre Hook</strong>
+              <label class="chk-inline"><input type="checkbox" id="chkRibbonEnabled" /><span>Actif</span></label>
+            </div>
+            <div class="row-gap mt-8">
+              <div class="field flex-1">
+                <label>Début (s)</label>
+                <input id="ribbonStartInput" type="number" step="0.1" min="0" value="0.15" class="input" />
+              </div>
+              <div class="field flex-1">
+                <label>Fin (s)</label>
+                <input id="ribbonEndInput" type="number" step="0.1" min="0.5" value="3.0" class="input" />
+              </div>
+              <button id="btnPreviewHook" class="btn btn-ghost btn-sm" style="margin-top:16px;" title="Voir sur la vidéo">Voir</button>
+            </div>
+            <div class="field mt-8">
+              <label>Style visuel de Hook</label>
+              <select id="hookStyleSelect" class="input">
+                <option value="slanted">Ruban Biseauté Laviedhom</option>
+                <option value="highlighter">Highlighter Punch</option>
+                <option value="glass">Glass Editorial Card</option>
+              </select>
+            </div>
+            <div class="field mt-8">
+              <label>Ligne principale (Intervenant / Sujet)</label>
+              <input id="ribbonNameInput" type="text" class="input" placeholder="Dany Laviedhom" />
+            </div>
+            <div class="field mt-8">
+              <label>Sous-titre (Épisode / Thème)</label>
+              <input id="ribbonRoleInput" type="text" class="input" placeholder="French Talk • Discipline" />
+            </div>
+            <div class="row-between mt-8">
+              <span class="card-hint">Astuce : clique/glisse directement le Hook sur la vidéo !</span>
+              <button id="btnResetHookPos" class="btn btn-ghost btn-sm">Centrer</button>
+            </div>
+          </div>
+
+          <div id="beaHookEditor" class="subcard mt-8 hidden">
+            <div class="sub-label">Hook ASBL béa (*mot* = pastille corail)</div>
+            <textarea id="beaHookTextarea" rows="3" class="input mt-6"></textarea>
+          </div>
+        </div>
+
+        <!-- PANEL : TRANSITIONS -->
+        <div class="tool-pane" id="pane-transitions">
+          <div class="pane-header">
+            <h3>Transitions &amp; Zooms</h3>
+            <label class="chk-inline"><input type="checkbox" id="chkAutoTransitions" /><span>Auto</span></label>
+          </div>
+          <p class="card-hint">Applique des transitions automatiques aux coupures entre tes plans.</p>
+          <div class="preset-grid mt-8" id="transitionsGrid">
+            <button class="preset-card active" data-tr="none">Cut franc (Défaut)</button>
+            <button class="preset-card" data-tr="flash_black">Flash Black</button>
+            <button class="preset-card" data-tr="flash_white">Flash White</button>
+          </div>
+          <div class="field mt-10">
+            <label>Durée transition : <span id="trDurLabel">0.22 s</span></label>
+            <input id="trDurSlider" type="range" min="12" max="45" value="22" />
+          </div>
+        </div>
+
+        <!-- PANEL : TEXT -->
+        <div class="tool-pane" id="pane-text">
+          <div class="pane-header">
+            <h3>Textes &amp; Carte Punchline</h3>
+          </div>
+          <div class="field">
+            <label>Titre général du clip</label>
+            <input id="projectTitleInput" type="text" class="input" />
+          </div>
+
+          <div class="subcard mt-10">
+            <div class="row-between">
+              <strong>Carte Insert Plein Écran (&gt;= 4 s)</strong>
+              <div class="row-gap">
+                <button id="btnSeekInsertCard" class="btn btn-ghost btn-sm" title="Aller à la carte">Voir</button>
+                <label class="chk-inline"><input type="checkbox" id="chkInsertEnabled" /><span>Active</span></label>
+              </div>
+            </div>
+            <div class="row-gap mt-6">
+              <input id="insStartInput" type="number" step="0.1" class="input input-xs" title="Début (s)" />
+              <span>à</span>
+              <input id="insEndInput" type="number" step="0.1" class="input input-xs" title="Fin (s)" />
+              <input id="insEyebrowInput" type="text" class="input flex-1" placeholder="Surtitre" />
+            </div>
+            <input id="insLine1Input" type="text" class="input mt-6" placeholder="Ligne 1 (ex: LA MOTIVATION EST)" />
+            <input id="insEmphasisInput" type="text" class="input mt-6" placeholder="Mot pilule (ex: UN RÉSULTAT)" />
+            <input id="insLine2Input" type="text" class="input mt-6" placeholder="Ligne 2 (ex: DE LA DISCIPLINE)" />
+          </div>
+
+          <div class="subcard mt-10">
+            <div class="row-between">
+              <strong>Bandeaux Texte additionnels</strong>
+              <button id="btnAddTextOverlay" class="btn btn-secondary btn-sm">+ Ajouter au curseur</button>
+            </div>
+            <p class="card-hint mt-4">Clique ou déplace chaque bandeau directement sur l'aperçu vidéo.</p>
+            <div id="textOverlaysList" class="items-stack mt-8"></div>
+          </div>
+        </div>
+
+        <!-- PANEL : GRAPHICS -->
+        <div class="tool-pane" id="pane-graphics">
+          <div class="pane-header">
+            <h3>Graphics &amp; Watermark</h3>
+          </div>
+          <div class="subcard">
+            <div class="row-between">
+              <strong>Watermark discret</strong>
+              <label class="chk-inline"><input type="checkbox" id="chkShowWatermark" checked /><span>Actif</span></label>
+            </div>
+            <div class="field mt-8">
+              <label>Ligne 1</label>
+              <input id="wmTopInput" type="text" class="input" placeholder="FRENCH TALK" />
+            </div>
+            <div class="field mt-6">
+              <label>Ligne 2</label>
+              <input id="wmBotInput" type="text" class="input" placeholder="LAVIEDHOM" />
+            </div>
+            <div class="row-between mt-8">
+              <span class="card-hint">Glissable &amp; cliquable directement sur la vidéo.</span>
+              <button id="btnResetWatermarkPos" class="btn btn-ghost btn-sm">Haut-droite</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL : AUDIO -->
+        <div class="tool-pane" id="pane-audio">
+          <div class="pane-header">
+            <h3>Musique de fond &amp; Mixage</h3>
+            <label class="switch">
+              <input type="checkbox" id="chkMusicEnabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="card-hint">Voix normalisée à -14 LUFS. Si activée : EQ creusé + ducking voix prioritaire automatique.</p>
+          <div class="row-gap mt-6">
+            <div class="field flex-1">
+              <label>Volume : <strong id="musicVolLabel">-19 dB</strong></label>
+              <input id="musicVolSlider" type="range" min="-28" max="-10" value="-19" />
+            </div>
+            <div class="field" style="width:105px;">
+              <label>Départ (s)</label>
+              <input id="musicStartInput" type="number" min="0" step="0.5" value="0" class="input" />
+            </div>
+          </div>
+          <div class="row-between mt-10">
+            <div class="segmented" id="musicMoodFilter">
+              <button class="seg-btn active" data-mood="all">Tout</button>
+              <button class="seg-btn" data-mood="Calme">Calme</button>
+              <button class="seg-btn" data-mood="Profond">Profond</button>
+              <button class="seg-btn" data-mood="Énergique">Énergique</button>
+            </div>
+            <label class="btn btn-secondary btn-sm file-btn">
+              + MP3
+              <input type="file" id="uploadMusicInput" accept="audio/*" hidden />
+            </label>
+          </div>
+          <audio id="musicPreviewAudio" controls class="music-audio-bar hidden"></audio>
+          <div id="musicTracksList" class="music-list mt-8"></div>
+        </div>
+
+        <!-- PANEL : COVERS 9:16 & 16:9 -->
+        <div class="tool-pane" id="pane-covers">
+          <div class="pane-header">
+            <h3>Covers 9:16 &amp; 16:9</h3>
+            <button id="btnSaveFinalCover" class="btn btn-primary btn-sm">Télécharger HD</button>
+          </div>
+          <div class="segmented mt-4" id="coverFormatSwitch">
+            <button class="seg-btn active" data-cformat="9:16">Short 9:16</button>
+            <button class="seg-btn" data-cformat="16:9">Vidéo Longue 16:9</button>
+          </div>
+
+          <!-- Cover Short 9:16 -->
+          <div id="coverShortEditor" class="mt-8">
+            <div class="row-gap">
+              <select id="csBrandSelect" class="input flex-1">
+                <option value="laviedhom">Style Laviedhom (#004E7E)</option>
+                <option value="bea">Style ASBL béa (#F27360 + Logo)</option>
+              </select>
+              <input id="csAccentInput" type="color" value="#004E7E" class="color-picker" style="width:52px;" />
+            </div>
+            <div class="row-gap mt-6">
+              <button id="btnCsUseCurrentFrame" class="btn btn-secondary btn-sm flex-1">Capturer frame vidéo</button>
+              <label class="btn btn-ghost btn-sm file-btn">Importer<input type="file" id="csUploadBgInput" accept="image/*" hidden /></label>
+            </div>
+            <div class="row-gap mt-6">
+              <div class="field flex-1"><label>G/D <span id="csFxVal">50%</span></label><input id="csFocusX" type="range" min="0" max="100" value="50" /></div>
+              <div class="field flex-1"><label>H/B <span id="csFyVal">32%</span></label><input id="csFocusY" type="range" min="0" max="100" value="32" /></div>
+              <div class="field flex-1"><label>Zoom <span id="csZoomVal">1.05x</span></label><input id="csZoom" type="range" min="100" max="250" value="105" /></div>
+            </div>
+            <input id="csEyebrowInput" type="text" class="input mt-6" placeholder="Surtitre (ex: LAVIEDHOM)" />
+            <textarea id="csLinesTextarea" rows="3" class="input mt-6" placeholder="LIGNES DU TITRE&#10;*MOT ACCENT*"></textarea>
+            <div class="row-between mt-6">
+              <div class="field flex-1"><label>Hauteur Y : <span id="csCenterYVal">1260</span></label><input id="csCenterY" type="range" min="650" max="1480" value="1260" /></div>
+              <label class="chk-inline"><input type="checkbox" id="chkShowSafeGrid" checked /><span>Grille 4:5</span></label>
+            </div>
+          </div>
+
+          <!-- Cover Longue 16:9 -->
+          <div id="coverLongEditor" class="mt-8 hidden">
+            <div class="row-gap">
+              <select id="clModeSelect" class="input flex-1">
+                <option value="duo">Mode Duo (1 photo 16:9)</option>
+                <option value="split">Mode Split 50/50 (Dany + Invité)</option>
+              </select>
+              <input id="clAccentInput" type="color" value="#6892AD" class="color-picker" style="width:52px;" />
+            </div>
+            <div id="clDuoBox" class="subcard mt-6">
+              <div class="row-between">
+                <span class="sub-label">Photo 16:9</span>
+                <div class="row-gap">
+                  <button id="btnClUseFrameDuo" class="btn btn-secondary btn-sm">Frame vidéo</button>
+                  <label class="btn btn-ghost btn-sm file-btn">Photo<input type="file" id="clUploadDuoInput" accept="image/*" hidden /></label>
+                </div>
+              </div>
+              <div class="row-gap mt-6">
+                <div class="field flex-1"><label>G/D <span id="clDuoFxVal">50%</span></label><input id="clDuoFocusX" type="range" min="0" max="100" value="50" /></div>
+                <div class="field flex-1"><label>H/B <span id="clDuoFyVal">35%</span></label><input id="clDuoFocusY" type="range" min="0" max="100" value="35" /></div>
+                <div class="field flex-1"><label>Zoom <span id="clDuoZoomVal">1.00x</span></label><input id="clDuoZoom" type="range" min="100" max="250" value="100" /></div>
+              </div>
+            </div>
+            <div id="clSplitBox" class="subcard mt-6 hidden">
+              <div class="row-between">
+                <span class="sub-label">Gauche (Dany)</span>
+                <div class="row-gap">
+                  <button id="btnClUseFrameLeft" class="btn btn-secondary btn-sm">Frame vidéo</button>
+                  <label class="btn btn-ghost btn-sm file-btn">Changer<input type="file" id="clUploadLeftInput" accept="image/*" hidden /></label>
+                </div>
+              </div>
+              <div class="row-gap mt-4">
+                <div class="field flex-1"><label>G/D <span id="clLeftFxVal">50%</span></label><input id="clLeftFocusX" type="range" min="0" max="100" value="50" /></div>
+                <div class="field flex-1"><label>H/B <span id="clLeftFyVal">32%</span></label><input id="clLeftFocusY" type="range" min="0" max="100" value="32" /></div>
+                <div class="field flex-1"><label>Zoom <span id="clLeftZoomVal">1.00x</span></label><input id="clLeftZoom" type="range" min="100" max="250" value="100" /></div>
+              </div>
+              <hr class="sep" />
+              <div class="row-between">
+                <span class="sub-label">Droite (Invité)</span>
+                <div class="row-gap">
+                  <button id="btnClUseFrameRight" class="btn btn-secondary btn-sm">Frame vidéo</button>
+                  <label class="btn btn-ghost btn-sm file-btn">Photo<input type="file" id="clUploadRightInput" accept="image/*" hidden /></label>
+                </div>
+              </div>
+              <div class="row-gap mt-4">
+                <div class="field flex-1"><label>G/D <span id="clRightFxVal">50%</span></label><input id="clRightFocusX" type="range" min="0" max="100" value="50" /></div>
+                <div class="field flex-1"><label>H/B <span id="clRightFyVal">32%</span></label><input id="clRightFocusY" type="range" min="0" max="100" value="32" /></div>
+                <div class="field flex-1"><label>Zoom <span id="clRightZoomVal">1.00x</span></label><input id="clRightZoom" type="range" min="100" max="250" value="100" /></div>
+              </div>
+            </div>
+            <input id="clHeadlineInput" type="text" class="input mt-6" placeholder="GROS TITRE" />
+            <input id="clTopicsInput" type="text" class="input mt-6" placeholder="THÈME 1 • THÈME 2 • THÈME 3" />
+            <div class="row-gap mt-6">
+              <input id="clSeriesInput" type="text" class="input flex-1" placeholder="THE FRENCH TALK" />
+              <input id="clBylineInput" type="text" class="input flex-1" placeholder="by Daniel &amp; Invité" />
+            </div>
+          </div>
+          <button id="btnRefreshCoverPreview" class="btn btn-secondary btn-sm mt-8" style="width:100%;">Actualiser l'aperçu Cover</button>
+        </div>
+      </section>
+
+      <!-- 3. CENTER CANVAS + TOP CANVAS TOOLBAR (CAPTURES 1, 2, 3 OPUSCLIP) -->
+      <section class="canvas-stage">
+        <div class="canvas-toolbar">
+          <!-- Popover Background -->
+          <div class="popover-anchor">
+            <button id="btnBgPopover" class="canvas-pill">▣ Background</button>
+            <div id="bgPopoverMenu" class="opus-popover hidden">
+              <div class="pop-label">Background style</div>
+              <select id="bgStyleSelect" class="input mt-4">
+                <option value="none">None (Noir pur)</option>
+                <option value="blur">Blur (Fond vidéo flouté)</option>
+                <option value="color">Color (Couleur unie)</option>
+              </select>
+              <div id="bgColorRow" class="row-between mt-6 hidden">
+                <span class="sub-label">Couleur fond</span>
+                <input id="bgColorInput" type="color" value="#0A1520" class="color-picker" style="width:60px;" />
+              </div>
+              <div id="bgBlurRow" class="field mt-6 hidden">
+                <label>Intensité flou : <span id="bgBlurVal">24</span></label>
+                <input id="bgBlurSlider" type="range" min="8" max="48" value="24" />
+              </div>
+              <div class="pop-label mt-10">Adjust settings</div>
+              <div class="field mt-4">
+                <label>Corner : <span id="bgCornerVal">0 px</span></label>
+                <input id="bgCornerSlider" type="range" min="0" max="48" value="0" />
+              </div>
+              <div class="field mt-6">
+                <label>Padding : <span id="bgPaddingVal">0 px</span></label>
+                <input id="bgPaddingSlider" type="range" min="0" max="60" value="0" />
+              </div>
+              <button id="btnApplyBgAll" class="btn btn-secondary btn-sm mt-10" style="width:100%;">Apply to all segments</button>
+              <button id="btnResetBg" class="btn btn-ghost btn-sm mt-6" style="width:100%;">Reset settings</button>
+            </div>
+          </div>
+
+          <!-- Dropdown Aspect Ratio -->
+          <div class="popover-anchor">
+            <button id="btnAspectPopover" class="canvas-pill">▯ <span id="lblCurrentAspect">9:16</span></button>
+            <div id="aspectPopoverMenu" class="opus-popover hidden" style="width:200px;">
+              <button class="pop-option active" data-aspect="9:16">▯ Vertical 9:16</button>
+              <button class="pop-option" data-aspect="1:1">□ Square 1:1</button>
+              <button class="pop-option" data-aspect="16:9">▭ Landscape 16:9</button>
+              <button class="pop-option" data-aspect="4:5">▯ Portrait 4:5</button>
+            </div>
+          </div>
+
+          <!-- Dropdown Layout (8 layouts OpusClip) -->
+          <div class="popover-anchor">
+            <button id="btnLayoutPopover" class="canvas-pill">⊞ Layout: <span id="lblCurrentLayout">Fill</span></button>
+            <div id="layoutPopoverMenu" class="opus-popover hidden" style="width:230px;">
+              <div class="row-between">
+                <span class="pop-label">Segment actif</span>
+                <label class="chk-inline" title="Appliquer à tous les plans du clip"><input type="checkbox" id="chkLayoutGlobal" /><span>Global</span></label>
+              </div>
+              <div class="mt-6" id="layoutOptionsList">
+                <button class="pop-option" data-layout="fill">⤢ Fill (Plein écran)</button>
+                <button class="pop-option" data-layout="fit">⤡ Fit (Entier + fond)</button>
+                <button class="pop-option" data-layout="split">⊟ Split (2 speakers)</button>
+                <button class="pop-option" data-layout="three">⊞ Three (3 bandes)</button>
+                <button class="pop-option" data-layout="four">⊞ Four (Grille 2×2)</button>
+                <button class="pop-option" data-layout="pip">▣ Picture in picture</button>
+                <button class="pop-option" data-layout="screenshare">◰ ScreenShare</button>
+                <button class="pop-option" data-layout="gameplay">◱ Gameplay</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recadrage (Crop) du segment actif -->
+          <div class="popover-anchor">
+            <button id="btnCropPopover" class="canvas-pill">Crop / Cadrage</button>
+            <div id="cropPopoverMenu" class="opus-popover hidden" style="width:250px;">
+              <div class="pop-label">Cadrage du segment sélectionné</div>
+              <div class="field mt-6">
+                <label>Pan Gauche/Droite : <span id="segPanXVal">50%</span></label>
+                <input id="segPanXSlider" type="range" min="0" max="100" value="50" />
+              </div>
+              <div class="field mt-6">
+                <label>Pan Haut/Bas : <span id="segPanYVal">30%</span></label>
+                <input id="segPanYSlider" type="range" min="0" max="100" value="30" />
+              </div>
+              <div class="field mt-6">
+                <label>Zoom : <span id="segZoomVal">1.05x</span></label>
+                <input id="segZoomSlider" type="range" min="100" max="220" value="105" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Color Correction (OFF par défaut = HDR 10-bit préservé) -->
+          <button id="btnColorCorrection" class="canvas-pill" title="OFF par défaut pour préserver le HDR 10-bit natif">
+            🎨 Color: <strong id="lblColorCorr">OFF</strong>
+          </button>
+
+          <!-- Ajout rapide sur le canevas -->
+          <button id="btnQuickAddSubCanvas" class="canvas-pill canvas-pill-accent" title="Ajouter un sous-titre à l'instant actuel">
+            + Sous-titre
+          </button>
+          <button id="btnQuickAddTextCanvas" class="canvas-pill" title="Ajouter un bandeau texte sur la vidéo">
+            + Texte
+          </button>
+
+          <!-- Bascule Vidéo / Rendu MP4 / Cover -->
+          <div class="segmented ml-auto" id="stageViewToggle">
+            <button class="seg-btn active" data-stage="video" title="Canevas interactif WYSIWYG (cliquer/modifier les textes en direct)">Vidéo</button>
+            <button class="seg-btn hidden" id="btnStageRendered" data-stage="rendered" title="Voir le fichier MP4 rendu par FFmpeg">MP4 Rendu</button>
+            <button class="seg-btn" data-stage="cover">Cover</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <!-- CANEVAS VIDÉO INTERACTIF WYSIWYG (STYLE OPUSCLIP / CANVA) -->
+          <div id="videoWrap" class="preview-box video-stage-box ratio-9-16" data-aspect="9:16">
+            <!-- Couche 1 : Background (Noir / Couleur / Flou vidéo live) -->
+            <div id="canvasBgLayer" class="canvas-bg-layer">
+              <canvas id="videoBlurCanvas" class="video-blur-canvas hidden"></canvas>
+            </div>
+
+            <!-- Couche 2 : Cadre média interne (Padding + Corner Radius + Crop/Layout) -->
+            <div id="videoFrameInner" class="video-frame-inner">
+              <video id="videoPlayer" playsinline preload="metadata"></video>
+              <canvas id="multiLayoutCanvas" class="multi-layout-canvas hidden"></canvas>
+              <div id="layoutGuideOverlay" class="layout-guide-overlay hidden"></div>
+              <img id="liveBrollOverlay" class="live-broll-overlay hidden" alt="" />
+              <div id="transitionFlashOverlay" class="transition-flash-overlay"></div>
+            </div>
+
+            <!-- Couche 3 : Calques interactifs cliquables & glissables sur la vidéo -->
+            <div id="canvasInteractiveStage" class="canvas-interactive-stage">
+              <!-- Watermark cliquable/glissable -->
+              <div id="liveWatermarkLayer" class="wysiwyg-item wysiwyg-watermark hidden" title="Cliquer pour modifier • Glisser pour déplacer"></div>
+
+              <!-- Hook Ribbon (0-3s) cliquable/glissable -->
+              <div id="liveHookLayer" class="wysiwyg-item wysiwyg-hook hidden" title="Cliquer pour modifier le Hook • Glisser pour déplacer"></div>
+
+              <!-- Bandeaux Text Overlays cliquables/glissables -->
+              <div id="liveTextOverlaysContainer" class="live-text-overlays-container"></div>
+
+              <!-- Carte Insert Plein Écran cliquable -->
+              <div id="liveInsertCardLayer" class="wysiwyg-insert-card hidden" title="Cliquer pour modifier la Carte Insert"></div>
+
+              <!-- Sous-titre actif stylisé + cliquable/glissable -->
+              <div id="liveSubBanner" class="wysiwyg-item live-sub-banner hidden" title="Cliquer pour éditer ce sous-titre • Glisser verticalement"></div>
+
+              <!-- Bouton discret quand aucun sous-titre à l'instant t -->
+              <button id="btnAddSubAtTimeHover" class="canvas-empty-sub-btn hidden" type="button">
+                + Ajouter un sous-titre ici
+              </button>
+            </div>
+
+            <!-- Barre flottante d'édition directe (Opus Inline Inspector) -->
+            <div id="inlineCanvasEditor" class="inline-canvas-editor hidden"></div>
+          </div>
+
+          <div id="coverWrap" class="preview-box hidden">
+            <img id="coverPreviewImg" alt="Aperçu Cover" />
+            <div id="safeZoneGuide" class="safe-zone-guide hidden"><span>Grille 4:5</span></div>
+            <div id="coverEmptyHint" class="cover-empty-hint">Clique sur « Capturer frame vidéo » dans l'outil Covers pour générer ta miniature HD.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 4. BOTTOM MULTI-TRACK TIMELINE (CAPTURE 4 OPUSCLIP) ==================== -->
+    <section class="timeline-dock">
+      <div class="tl-toolbar">
+        <div class="tl-tools-left">
+          <button id="btnSplitAtPlayhead" class="tl-tool-btn" title="Couper le plan au curseur (Touche S)">✂ Split</button>
+          <button id="btnMergeSegment" class="tl-tool-btn" title="Fusionner avec le plan suivant">⊞ Merge</button>
+          <button id="btnDeleteSegment" class="tl-tool-btn danger" title="Supprimer le segment sélectionné">🗑 Suppr</button>
+          <button id="btnCleanCuts" class="tl-tool-btn" title="Supprimer automatiquement les reprises/bafouillages (Gemini) et les silences de fin">Nettoyer reprises + silences</button>
+        </div>
+
+        <div class="tl-transport">
+          <button id="btnSeekStart" class="tl-icon-btn" title="Début">⏮</button>
+          <button id="btnPlayPause" class="tl-play-btn" title="Lecture / Pause (Espace)">▶</button>
+          <button id="btnSeekEnd" class="tl-icon-btn" title="Fin">⏭</button>
+          <span id="timeDisplay" class="tl-timecode">00:00.00 / 00:30.00</span>
+        </div>
+
+        <div class="tl-zoom-right">
+          <span style="font-size:11px;color:#8ca2ba;">Zoom</span>
+          <input id="tlZoomSlider" type="range" min="100" max="400" value="100" style="width:110px;" />
+        </div>
+      </div>
+
+      <div class="tl-scroll-area" id="tlScrollArea">
+        <div class="tl-inner" id="tlInner">
+          <div id="tlRuler" class="tl-ruler" title="Cliquer ou glisser pour déplacer le curseur"></div>
+          <div id="tlSubTrack" class="tl-sub-track" title="Piste Sous-titres (cliquer un bloc pour éditer)"></div>
+          <div id="tlOverlayTrack" class="tl-overlay-track"></div>
+          <div class="tl-video-row">
+            <button id="btnIntroTile" class="tl-plus-tile" title="Activer/éditer le Hook d'intro">+</button>
+            <div id="tlMainTrack" class="tl-main-track"></div>
+            <button id="btnOutroTile" class="tl-plus-tile" title="Ajouter un bandeau de fin">+</button>
+          </div>
+          <div id="tlPlayhead" class="tl-playhead" style="left: 0%;" title="Glisser le curseur"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== VUE 2 : CALENDRIER SOCIAL (COMME OPUSCLIP /auto-post/calendar) ==================== -->
+  <div id="appViewCalendar" class="calendar-shell hidden">
+    <div class="cal-header">
+      <div class="row-gap">
+        <h2>Calendrier de Publication</h2>
+        <span class="tz-badge" id="calTzBadge">GMT+01 • Europe/Brussels</span>
+      </div>
+      <div class="row-gap">
+        <button id="btnCalPrevMonth" class="btn btn-secondary btn-sm">◀</button>
+        <strong id="calMonthLabel" class="cal-month-title">Décembre 2026</strong>
+        <button id="btnCalNextMonth" class="btn btn-secondary btn-sm">▶</button>
+      </div>
+      <div class="row-gap">
+        <button id="btnOpenCalSettings" class="btn btn-ghost btn-sm">⚙ Paramètres Drive &amp; Export</button>
+        <label class="btn btn-secondary btn-sm file-btn">
+          Importer vidéo locale
+          <input type="file" id="calUploadLocalVideo" accept="video/*" hidden />
+        </label>
+        <button id="btnNewScheduleModal" class="btn btn-primary btn-sm">+ Programmer un post</button>
+      </div>
+    </div>
+
+    <div class="cal-weekdays">
+      <div>Dimanche</div><div>Lundi</div><div>Mardi</div><div>Mercredi</div><div>Jeudi</div><div>Vendredi</div><div>Samedi</div>
+    </div>
+    <div id="calGrid" class="cal-grid"></div>
+  </div>
+
+  <!-- ==================== MODALE : PROGRAMMER UN POST (OPUS SCHEDULE MODAL) ==================== -->
+  <div id="scheduleModal" class="modal hidden">
+    <div class="modal-box modal-xl">
+      <div class="row-between">
+        <h3>Programmer ou publier une vidéo</h3>
+        <button id="btnCloseScheduleModal" class="btn btn-ghost btn-sm">Fermer ✕</button>
+      </div>
+
+      <div class="sched-grid mt-12">
+        <!-- Colonne gauche : Aperçu Clip + Cover -->
+        <div class="sched-left">
+          <div class="field">
+            <label>Vidéo à publier</label>
+            <select id="schedProjectSelect" class="input"></select>
+          </div>
+          <video id="schedVideoPreview" controls class="sched-video mt-8"></video>
+          <div class="row-between mt-8">
+            <span class="sub-label">Miniature / Cover jointe</span>
+            <label class="btn btn-ghost btn-sm file-btn">Changer Cover<input type="file" id="schedUploadCover" accept="image/*" hidden /></label>
+          </div>
+          <img id="schedCoverPreview" class="sched-cover-thumb hidden mt-6" alt="Cover" />
+        </div>
+
+        <!-- Colonne droite : Comptes & Textes par plateforme -->
+        <div class="sched-right">
+          <div class="row-between">
+            <div>
+              <div class="sub-label">Sélectionne les comptes où publier</div>
+              <div id="schedAccountsBar" class="accounts-bar mt-6"></div>
+            </div>
+            <button id="btnAutoGenerateCopy" class="btn btn-secondary btn-sm">✨ Générer les textes auto</button>
+          </div>
+
+          <div class="sched-platforms-scroll mt-10">
+            <!-- YouTube -->
+            <div class="plat-card" data-platbox="youtube">
+              <div class="plat-head"><span class="plat-dot yt">▶</span><strong>YouTube Shorts / Vidéo</strong></div>
+              <input id="schedYtTitle" type="text" class="input mt-6" placeholder="Titre YouTube (max 100 car.)" />
+              <textarea id="schedYtDesc" rows="3" class="input mt-6" placeholder="Description + hashtags..."></textarea>
+              <div class="row-between mt-4">
+                <select id="schedYtVis" class="select-compact">
+                  <option value="public">Public</option>
+                  <option value="unlisted">Non répertorié</option>
+                  <option value="private">Privé</option>
+                </select>
+                <span class="char-count" id="cntYt">0 / 5000</span>
+              </div>
+            </div>
+
+            <!-- TikTok -->
+            <div class="plat-card" data-platbox="tiktok">
+              <div class="plat-head"><span class="plat-dot tt">♪</span><strong>TikTok</strong></div>
+              <textarea id="schedTtCap" rows="3" class="input mt-6" placeholder="Légende TikTok + 3-4 hashtags..."></textarea>
+              <div class="row-between mt-4">
+                <span class="card-hint">Publication directe via Drive + N8N</span>
+                <span class="char-count" id="cntTt">0 / 2200</span>
+              </div>
+            </div>
+
+            <!-- Instagram -->
+            <div class="plat-card" data-platbox="instagram">
+              <div class="plat-head"><span class="plat-dot ig">◎</span><strong>Instagram Reels</strong></div>
+              <textarea id="schedIgCap" rows="3" class="input mt-6" placeholder="Légende Instagram Reels..."></textarea>
+              <div class="row-between mt-4">
+                <span class="card-hint">Format Reel 9:16</span>
+                <span class="char-count" id="cntIg">0 / 2200</span>
+              </div>
+            </div>
+
+            <!-- LinkedIn -->
+            <div class="plat-card" data-platbox="linkedin">
+              <div class="plat-head"><span class="plat-dot li">in</span><strong>LinkedIn</strong></div>
+              <textarea id="schedLiCap" rows="3" class="input mt-6" placeholder="Post professionnel LinkedIn..."></textarea>
+              <div class="row-between mt-4">
+                <span class="card-hint">Ton professionnel sans emoji</span>
+                <span class="char-count" id="cntLi">0 / 3000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sched-footer mt-12">
+            <div class="row-gap">
+              <label class="sub-label">Date &amp; Heure (GMT+01) :</label>
+              <input id="schedDateTimeInput" type="datetime-local" class="input" />
+              <button id="btnDeleteScheduledPost" class="btn btn-danger btn-sm hidden">Annuler ce post</button>
+            </div>
+            <div class="row-gap">
+              <button id="btnPostNow" class="btn btn-secondary">Publier maintenant</button>
+              <button id="btnConfirmSchedule" class="btn btn-primary">Programmer (Drive + N8N)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : PARAMÈTRES DRIVE & EXPORT ==================== -->
+  <div id="calSettingsModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>Paramètres Google Drive &amp; Export</h3>
+        <button id="btnCloseCalSettings" class="btn btn-ghost btn-sm">Fermer ✕</button>
+      </div>
+      <p class="card-hint mt-6">
+        Chaque post programmé crée automatiquement un dossier autonome prêt à publier (`MP4` + `Cover` + `metadata.json` + `publication.txt`) dans ton Google Drive synchronisé.
+      </p>
+      <div class="field mt-10">
+        <label>Dossier local Google Drive synchronisé</label>
+        <input id="cfgDriveSyncFolder" type="text" class="input" placeholder="G:/Mon Drive/Montee_Antigravity" />
+      </div>
+      <div class="row-gap mt-8">
+        <div class="field flex-1">
+          <label>ID Dossier Google Drive</label>
+          <input id="cfgDriveFolderId" type="text" class="input" />
+        </div>
+        <div class="field flex-1 hidden">
+          <input id="cfgSheetId" type="text" class="input" />
+        </div>
+      </div>
+      <div class="field mt-8 hidden">
+        <input id="cfgN8nWebhook" type="text" class="input" />
+      </div>
+      <div class="row-between mt-12">
+        <span class="card-hint">Export 100 % autonome (sans n8n ni service tiers).</span>
+        <button id="btnSaveCalSettings" class="btn btn-primary">Enregistrer les paramètres</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE GALERIE B-ROLLS -->
+  <div id="brollModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>Choisir un média dans ta bibliothèque</h3>
+        <button id="btnCloseBrollModal" class="btn btn-ghost btn-sm">Fermer</button>
+      </div>
+      <div id="brollGalleryGrid" class="gallery-grid mt-12"></div>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

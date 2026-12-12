@@ -1,0 +1,93 @@
+{
+  "name": "apero-pitch-valide",
+  "status": "MIS_A_JOUR_DATA_DRIVEN_2026-11-27",
+  "referenceShort": "AperoPitch-HanaBitar-3-Conseils",
+  "event": {
+    "name": "Apéro Pitch",
+    "venue": "Greenbizz.brussels",
+    "organizers": ["hub.brussels", "YET - Young Entrepreneur"],
+    "eventBadgeTitle": "APÉRO PITCH • GREENBIZZ.BRUSSELS",
+    "eventBadgeSubtitle": "ORGANISÉ PAR HUB.BRUSSELS × YET",
+    "watermarkTop": "APÉRO PITCH",
+    "watermarkBottom": "LAVIEDHOM",
+    "danyRibbonRole": "Apéro Pitch • Greenbizz.brussels"
+  },
+  "drive": {
+    "sourceSeriesFolderId": "1qrYqoaJNveCWggEZVf2y7_PJbVyB6M-n",
+    "sourceSeriesFolderPath": "Laviedhom / Vidéos à monter / short à monter / Apero Pitch",
+    "destinationRootId": "1tKU8-DSrAPcODuzUCjjhVj-Oo0QA-wVN",
+    "sheetId": "1eHz-iAega_rzEmjLJJvxEPN2twZ2t_S1vKDQBtXM914"
+  },
+  "requiredPerVideoInputs": [
+    "Nom de l'intervenant(e)",
+    "Instagram (si disponible)",
+    "Projet entrepreneurial",
+    "Nom du sous-dossier / fichier dans short à monter / Apero Pitch (et éventuelles photos B-roll déposées)"
+  ],
+  "editorialRules": {
+    "format": "1080x1920 9:16, 30 fps, H.264, AAC 192k, passthrough couleur source",
+    "colorimetry": {
+      "mode": "none_passthrough",
+      "defaultNoColorGrading": true,
+      "forbidAllColorFilters": true,
+      "forbidTonemap": true,
+      "forbidEqFilter": true,
+      "note": "Regle permanente verrouillee 2026-12-01 : aucune colorimetrie, aucun filtre ni tonemap par defaut sauf demande explicite."
+    },
+    "durationStrategy": {
+      "preferredLongSec": [62, 75],
+      "preferredShortSec": [30, 38],
+      "avoidDeadZoneSec": [40, 59],
+      "note": "Si 3 conseils riches : privilegier 62-75s (boost TikTok 60s+, compatible YouTube Shorts jusqu'a 3 min et IG Reels). Eviter de couper artificiellement a 58-59s."
+    },
+    "maxDurationSec": 75,
+    "endPhraseSafetyPadSec": 0.5,
+    "neverCutFinalSentence": true,
+    "coldOpen": {
+      "enabled": true,
+      "durationSec": [2.0, 3.5],
+      "rule": "Ouvrir imperativement a t=0.0s sur la phrase la plus forte/tension de l'intervenant(e) avant toute presentation ('Aujourd'hui je suis avec...'). Evite le decrochage 0:01-0:02 sur TikTok (5.5s Watch Time observe sans cold open)."
+    },
+    "audioLoudnormLUFS": -14,
+    "musicTrackDefault": "teaser_driving_ambition.mp3 (EQ -5 dB @ 1200 Hz, -4 dB @ 2800 Hz, volume 0.10)",
+    "multiCamLayout": [
+      "Cold open solo intervenant(e) 2-3.5 s (phrase choc directe)",
+      "Duo large Greenbizz (presentation rapide + conclusion + respirations)",
+      "Solo intervenant(e) recadre 4K sans visage coupe (limiter l'air au-dessus des tetes)",
+      "Split-screen 2-up (#004E7E) sur questions Dany ou transitions cles"
+    ],
+    "subtitles": {
+      "font": "Montserrat ExtraBold UPPERCASE",
+      "size": 72,
+      "emphasisColorExclusive": "#004E7E",
+      "defaultPositionY": 1340,
+      "split2UpPositionY": 1030,
+      "notePositionY": "Releve de 1435 a 1340 par defaut pour ne plus etre coupe par le compteur de vues TikTok en bas a gauche ; 1030 obligatoire sur split_2up."
+    },
+    "brolls": {
+      "includeUserDrivePhotos": true,
+      "userDrivePhotosMode": "card_overlay (bordure #004E7E, au-dessus des sous-titres)",
+      "contextualBrollsMode": "fullscreen 9:16 HD 1080x1920 avec Ken Burns et degrade bas",
+      "noBrollOnFinalConclusion": true,
+      "noteNoFinalBroll": "Ne pas mettre de B-roll sur les 6-8 dernieres secondes de conclusion : laisser l'intervenant(e) et le duo conclure face camera"
+    },
+    "insertCard": {
+      "enabled": true,
+      "minStartSec": 4.0,
+      "durationSec": [2.5, 3.0],
+      "noteDuration": "Laisser 2,5 a 3,0 s minimum pour que le visionneur ait largement le temps de lire ; jamais a t=0."
+    },
+    "platformDistribution": {
+      "instagramRequireCollabInvite": true,
+      "tiktokCleanCaptionNoTruncation": true,
+      "hashtagsCount": [3, 4],
+      "requireOpenQuestionAndSaveCTA": true
+    },
+    "studioReview": {
+      "required": true,
+      "platform": "Video Studio Core (Local)",
+      "webUrl": "http://localhost:3456",
+      "exportModule": "core/studio-export.mjs"
+    }
+  }
+}

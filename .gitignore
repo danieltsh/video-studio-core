@@ -1,0 +1,30 @@
+# Donnees privees et secrets (jamais pousses sur GitHub public)
+brands/private/
+studio/brand-kits.json
+studio/lexique-global.json
+studio/scheduler-config.json
+studio/calendar-posts.json
+.env
+.env.*
+!.env.example
+
+# Dependances et caches
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Medias lourds et rendus locaux
+projets/
+work-job/
+uploads/
+previews/
+custom_projects/
+scheduled_packages/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.m4a
+*.log
+*.bin

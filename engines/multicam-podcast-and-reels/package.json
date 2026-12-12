@@ -1,0 +1,13 @@
+﻿{
+  "name": "laviedhom-podcast-moteur",
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "projets": "node scripts/list-projets.mjs",
+    "review": "node scripts/review-ai-producer.mjs",
+    "export:short": "node scripts/export-to-ai-producer.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

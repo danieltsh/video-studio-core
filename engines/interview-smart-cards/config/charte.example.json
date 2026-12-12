@@ -1,0 +1,71 @@
+{
+  "_doc": "Charte graphique des shorts béa (9:16). Extraite du montage Speed Meeting. Les chemins sont relatifs à la racine du moteur.",
+  "format": {"largeur": 1080, "hauteur": 1920, "fps_num": 30000, "fps_den": 1001},
+  "couleurs": {
+    "corail": "#F27360",
+    "blanc": "#FFFFFF",
+    "creme": "#FAF8F4",
+    "gris_bleu": "#9FB6C9",
+    "encre": "#000000",
+    "marine": ["#1B3A55", "#0F2436", "#0B1C2B"],
+    "marine_angle_css": 150,
+    "marine_arret": 0.58
+  },
+  "polices": {
+    "bold": "assets/fonts/Poppins-Bold.ttf",
+    "extrabold": "assets/fonts/Poppins-ExtraBold.ttf"
+  },
+  "logo": {
+    "fichier": "assets/logos/logo-original.png",
+    "largeur": 140, "x": 64, "y": 200,
+    "hook_largeur": 210, "hook_y": 290
+  },
+  "sous_titres": {
+    "taille": 86, "pad_x": 18, "pad_y": 10, "rayon": 18, "ecart_mots": 22,
+    "y_solo": 1250, "y_split": 960, "y_carte": 1300,
+    "largeur_max": 760,
+    "mots_max": 2, "caracteres_max": 14,
+    "pause_coupe": 0.35, "traine": 0.35,
+    "contour": 4, "ombre_opacite": 170,
+    "_regle": "Mot actif sur pastille corail, texte blanc. Jamais de bleu dans les sous-titres."
+  },
+  "cartes": {
+    "x0": 96, "x1": 920, "y_haut": 380, "y_bas": 1170,
+    "entree_s": 0.5, "montee_px": 40, "sortie_s": 0.36, "fond_entree_s": 0.4, "fond_sortie_s": 0.30,
+    "photo_hauteur": 470, "photo_zoom": 0.06
+  },
+  "cadrages": {
+    "_doc": "largeur crop, hauteur crop, position des yeux dans le crop ; en pixels d'une source 3840 de large (mis à l'échelle sinon). Le plus large s'arrête à la taille : jamais de jambes.",
+    "medium": [600, 1068, 0.46],
+    "tight": [504, 896, 0.42],
+    "half": [900, 800, 0.42]
+  },
+  "plan": {
+    "marge_debut": 0.12, "marge_fin": 0.22,
+    "interjection_max": 1.3,
+    "split_tour_max": 6.0,
+    "solo_long": 7.5, "punch_ecart_min": 4.0, "punch_reste_min": 3.0,
+    "plan_min": 0.4, "coupe_avance": 0.10
+  },
+  "audio": {"loudnorm": "I=-14:TP=-1.5:LRA=11", "cible_lufs": -14, "tolerance_lufs": 1.5},
+  "hook": {
+    "taille_max": 118, "largeur_max": 900, "centre_y": 1330,
+    "pad_x": 22, "pad_y": 8, "rayon": 22,
+    "surtitre_defaut": "PARTAGE D'EXPÉRIENCE  ·  ALTERNANCE"
+  },
+  "zones_sures": {
+    "_doc": "Interface TikTok / Instagram Reels : rien d'important sous y=1430, ni à droite de x=920 (colonne de boutons), ni au-dessus de y=200.",
+    "x_min": 160, "x_max": 920, "y_min": 200, "y_max": 1430
+  },
+  "duree_max_short": 45,
+  "duree_min_short": 20,
+  "regles": [
+    "Sous-titres blancs mot à mot, mot actif sur pastille corail #F27360. Jamais de bleu dans les sous-titres.",
+    "Speakers centrés, cadrage arrêté à la taille : jamais de jambes à l'image.",
+    "Split centré : personne de gauche en haut, personne de droite en bas.",
+    "Logo béa en haut à gauche sur toute la vidéo, logo blanc sur les cartes.",
+    "Cartes animées sur dégradé marine, contenu entre y=380 et y=1170, mot d'accent en corail entre *astérisques*.",
+    "Durée d'un short : 20 à 45 s.",
+    "Ne jamais modifier les rushs sources."
+  ]
+}
