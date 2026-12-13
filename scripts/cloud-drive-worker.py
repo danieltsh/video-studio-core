@@ -474,15 +474,14 @@ def render_clean_video(
 
         hp = "highpass=f=85" if engine == "youtube-long-4k" else "highpass=f=75"
         fade_out_d = 0.25 if is_cold else (0.08 if is_last else 0.02)
-        fade_out_st = max(0.0, dur - fade_out_d)
-        af = (
-            f"{hp},acompressor=threshold=-20dB:ratio=3:attack=5:release=60,alimiter=limit=0.95,"
-            f"afade=t=in:st=0:d=0.015,afade=t=out:st={fade_out_st:.3f}:d={fade_out_d:.3f}"
-        )
-
         seg_out = segs_dir / f"seg_{idx:04d}.mp4"
         pre_seek = max(0.0, st - 2.0)
         post_seek = st - pre_seek
+        fade_out_st = max(post_seek, post_seek + dur - fade_out_d)
+        af = (
+            f"{hp},acompressor=threshold=-20dB:ratio=3:attack=5:release=60,alimiter=limit=0.95,"
+            f"afade=t=in:st={post_seek:.3f}:d=0.015,afade=t=out:st={fade_out_st:.3f}:d={fade_out_d:.3f}"
+        )
 
         if lower_third_png and idx == lower_third_seg_index and dur >= 3.5:
             lt_end = min(dur - 0.5, 8.5)

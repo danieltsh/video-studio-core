@@ -240,7 +240,7 @@ function main() {
     const isCold = b.type === "cold_open";
     const isLastClip = i === blocks.length - 1 || (i === blocks.length - 2 && blocks[blocks.length - 1].type === "outro_card");
     const fadeOutA = isCold ? 0.25 : (isLastClip ? 0.12 : 0.018);
-    const af = `highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=5:release=60,alimiter=limit=0.95,afade=t=in:st=0:d=${isCold ? "0.05" : "0.015"},afade=t=out:st=${Math.max(0, dur - fadeOutA).toFixed(3)}:d=${fadeOutA.toFixed(3)}`;
+    const af = `highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=5:release=60,alimiter=limit=0.95,afade=t=in:st=${postSeek.toFixed(3)}:d=${isCold ? "0.05" : "0.015"},afade=t=out:st=${Math.max(postSeek, postSeek + dur - fadeOutA).toFixed(3)}:d=${fadeOutA.toFixed(3)}`;
 
     const inputs = ["-ss", preSeek.toFixed(3), "-i", source];
     let fc = "";
