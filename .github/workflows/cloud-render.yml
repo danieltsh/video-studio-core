@@ -2,26 +2,40 @@ name: Cloud Video Pipeline (PC Eteint)
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "0 */4 * * *"
   workflow_dispatch:
     inputs:
-      brand:
-        description: "Profil de marque a traiter"
-        required: true
-        default: "laviedhom"
-        type: choice
-        options:
-          - laviedhom
-          - bea
       engine:
-        description: "Moteur cible"
+        description: "Moteur / Format de rendu"
         required: true
         default: "solo-facecam-short"
         type: choice
         options:
           - solo-facecam-short
+          - youtube-long-4k
           - multicam-podcast-and-reels
           - interview-smart-cards
+      source_folder:
+        description: "Dossier source Google Drive"
+        required: true
+        default: "Laviedhom/01 Dany/Vidéos à monter/short à monter"
+        type: choice
+        options:
+          - "Laviedhom/01 Dany/Vidéos à monter/short à monter"
+          - "Laviedhom/01 Dany/Vidéos à monter/long à monter"
+      target_file:
+        description: "Nom exact d'un fichier (vide = derniere video non montee)"
+        required: false
+        default: ""
+        type: string
+      output_quality:
+        description: "Qualite export (1080p recommande sur CPU / source_4k)"
+        required: true
+        default: "1080p"
+        type: choice
+        options:
+          - "1080p"
+          - "source_4k"
 
 jobs:
   cloud-render:
@@ -30,41 +44,41 @@ jobs:
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: "gemini-4-hydrogen"
-      BRAND_PROFILE: ${{ inputs.brand || 'laviedhom' }}
       TARGET_ENGINE: ${{ inputs.engine || 'solo-facecam-short' }}
+      GDRIVE_INPUT_DIR: ${{ inputs.source_folder || 'Laviedhom/01 Dany/Vidéos à monter/short à monter' }}
+      GDRIVE_OUTPUT_DIR: "Laviedhom/Montée_Antigravity"
+      TARGET_FILE: ${{ inputs.target_file || '' }}
+      OUTPUT_QUALITY: ${{ inputs.output_quality || '1080p' }}
+      WHISPER_MODEL: "small"
 
     steps:
       - name: Checkout depot prive
         uses: actions/checkout@v4
-
-      - name: Installer Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
 
       - name: Installer Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Installer FFmpeg et dependances legeres
+      - name: Installer FFmpeg, rclone et OpenAI Whisper (CPU leger)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          pip install -q faster-whisper opencv-python-headless pillow google-api-python-client google-auth
+          sudo apt-get install -y -qq ffmpeg rclone
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q openai-whisper numpy
 
-      - name: Verifier socle commun et profil de marque
+      - name: Verifier scripts
         run: |
-          node --check core/clean-cuts.mjs
-          python3 -m py_compile core/clean_cuts.py core/face_guard.py
-          echo "Pret pour brand=${BRAND_PROFILE} avec moteur=${TARGET_ENGINE} et modele=${GEMINI_MODEL}"
+          python3 -m py_compile core/clean_cuts.py scripts/cloud-drive-worker.py
 
-      - name: Executer le lot Drive (si secret GDRIVE_SERVICE_ACCOUNT_JSON configure)
+      - name: Configurer Google Drive (rclone OAuth) et lancer le montage
         env:
-          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
-          if [ -z "$GDRIVE_SA_JSON" ]; then
-            echo "Secret GDRIVE_SERVICE_ACCOUNT_JSON non encore configure : dry-run valide."
+          if [ -z "$RCLONE_CONF" ]; then
+            echo "Secret RCLONE_CONF non encore configure : dry-run valide."
             exit 0
           fi
-          echo "Execution du pipeline Drive -> Clean Cuts (Gemini 4 Hydrogen) -> FFmpeg -> Drive..."
+          mkdir -p ~/.config/rclone
+          printf "%s\n" "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          python3 scripts/cloud-drive-worker.py
