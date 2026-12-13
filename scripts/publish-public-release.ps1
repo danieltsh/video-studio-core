@@ -35,11 +35,25 @@ if ($DryRun) {
   exit 0
 }
 
-$confirm = Read-Host "Confirmer le push manuel vers '$PublicRemote/$Branch' ? (oui/non)"
+$confirm = Read-Host "Confirmer le push manuel vers '$PublicRemote/$Branch' (sans .github/workflows/cloud-render.yml) ? (oui/non)"
 if ($confirm -ne "oui") {
   Write-Host "Publication annulee."
   exit 0
 }
 
-git push $PublicRemote "HEAD:$Branch"
-Write-Host "Publication publique terminee." -ForegroundColor Green
+# Publier une branche epuree sans le workflow prive .github/workflows/cloud-render.yml
+$curBranch = (git rev-parse --abbrev-ref HEAD).Trim()
+$tmpBranch = "public-release-tmp"
+git branch -D $tmpBranch 2>$null | Out-Null
+git checkout -b $tmpBranch | Out-Null
+if (Test-Path ".github/workflows/cloud-render.yml") {
+  git rm -f ".github/workflows/cloud-render.yml" | Out-Null
+  git commit -m "chore(public): strip private cloud-render workflow before public release" | Out-Null
+}
+try {
+  git push $PublicRemote "$tmpBranch`:$Branch" --force-with-lease
+  Write-Host "Publication publique terminee (zero workflow prive)." -ForegroundColor Green
+} finally {
+  git checkout $curBranch | Out-Null
+  git branch -D $tmpBranch 2>$null | Out-Null
+}
