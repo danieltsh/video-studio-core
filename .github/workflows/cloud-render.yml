@@ -19,11 +19,11 @@ on:
       source_folder:
         description: "Dossier source Google Drive"
         required: true
-        default: "Laviedhom/01 Dany/Vidéos à monter/long à monter"
+        default: "long à monter"
         type: choice
         options:
-          - "Laviedhom/01 Dany/Vidéos à monter/long à monter"
-          - "Laviedhom/01 Dany/Vidéos à monter/short à monter"
+          - "long à monter"
+          - "short à monter"
       target_file:
         description: "Nom exact du fichier (vide = derniere video non montee)"
         required: false
@@ -71,8 +71,8 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: "gemini-4-hydrogen"
       TARGET_ENGINE: ${{ inputs.engine || 'solo-facecam-short' }}
-      GDRIVE_INPUT_DIR: ${{ inputs.source_folder || 'Laviedhom/01 Dany/Vidéos à monter/short à monter' }}
-      GDRIVE_OUTPUT_DIR: "Laviedhom/Montée_Antigravity"
+      SOURCE_CHOICE: ${{ inputs.source_folder || 'short à monter' }}
+      GDRIVE_OUTPUT_ID: "1tKU8-DSrAPcODuzUCjjhVj-Oo0QA-wVN"
       TARGET_FILE: ${{ inputs.target_file || '' }}
       GUEST_NAME: ${{ inputs.guest_name || '' }}
       GUEST_PROJECT: ${{ inputs.guest_project || '' }}
@@ -112,4 +112,9 @@ jobs:
           fi
           mkdir -p ~/.config/rclone
           printf "%s\n" "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
+          if [ "$SOURCE_CHOICE" = "long à monter" ]; then
+            export GDRIVE_INPUT_ID="18eZzIklceWYA8RH68MAilEcSkZd_Eq2H"
+          else
+            export GDRIVE_INPUT_ID="1tPLFj_0RxbFpJ-b0Qw2QM5ALUvaA7Dwv"
+          fi
           python3 scripts/cloud-drive-worker.py

@@ -80,17 +80,28 @@ def fmt_chapter_time(sec: float) -> str:
     return f"{m}:{s:02d}"
 
 
-def list_drive_videos(remote_dir: str) -> list[dict]:
-    res = run_cmd(["rclone", "lsjson", "--files-only", f"gdrive:{remote_dir}"], capture=True)
+def rclone_target(folder_id: str, folder_path: str, subpath: str = "") -> tuple[list[str], str]:
+    sub = subpath.strip("/")
+    if folder_id:
+        return ["--drive-root-folder-id", folder_id], f"gdrive:{sub}"
+    base = folder_path.strip("/")
+    full = f"{base}/{sub}" if (base and sub) else (base or sub)
+    return [], f"gdrive:{full}"
+
+
+def list_drive_videos(remote_dir: str, folder_id: str = "") -> list[dict]:
+    flags, target = rclone_target(folder_id, remote_dir)
+    res = run_cmd(["rclone", "lsjson", "--files-only", *flags, target], capture=True)
     items = json.loads(res.stdout or "[]")
     vids = [it for it in items if Path(it["Name"]).suffix.lower() in VIDEO_EXTS]
     vids.sort(key=lambda x: x.get("ModTime", ""), reverse=True)
     return vids
 
 
-def list_done_folders(remote_out_dir: str) -> set[str]:
+def list_done_folders(remote_out_dir: str, folder_id: str = "") -> set[str]:
     try:
-        res = run_cmd(["rclone", "lsjson", "--dirs-only", f"gdrive:{remote_out_dir}"], capture=True)
+        flags, target = rclone_target(folder_id, remote_out_dir)
+        res = run_cmd(["rclone", "lsjson", "--dirs-only", *flags, target], capture=True)
         items = json.loads(res.stdout or "[]")
         return {norm(it["Name"]) for it in items}
     except subprocess.CalledProcessError:
@@ -535,6 +546,8 @@ def main() -> int:
     target_file = os.environ.get("TARGET_FILE", "").strip()
     input_dir = os.environ.get("GDRIVE_INPUT_DIR", "").strip()
     output_dir = os.environ.get("GDRIVE_OUTPUT_DIR", "").strip()
+    input_id = os.environ.get("GDRIVE_INPUT_ID", "").strip()
+    output_id = os.environ.get("GDRIVE_OUTPUT_ID", "").strip()
 
     guest_name = os.environ.get("GUEST_NAME", "").strip()
     guest_project = os.environ.get("GUEST_PROJECT", "").strip()
@@ -542,17 +555,17 @@ def main() -> int:
     project_instagram = os.environ.get("PROJECT_INSTAGRAM", "").strip()
     episode_code = os.environ.get("EPISODE_CODE", "").strip()
 
-    if not input_dir or not output_dir:
-        print("Variables GDRIVE_INPUT_DIR / GDRIVE_OUTPUT_DIR non definies : arret propre.")
+    if (not input_dir and not input_id) or (not output_dir and not output_id):
+        print("Variables GDRIVE_INPUT / GDRIVE_OUTPUT non definies : arret propre.")
         return 0
 
-    print(f"Scan Drive source : gdrive:{input_dir}", flush=True)
-    videos = list_drive_videos(input_dir)
+    print(f"Scan Drive source : id={input_id or '-'} path={input_dir or '-'}", flush=True)
+    videos = list_drive_videos(input_dir, folder_id=input_id)
     if not videos:
         print("Aucune video trouvee dans le dossier source.")
         return 0
 
-    done = list_done_folders(output_dir)
+    done = list_done_folders(output_dir, folder_id=output_id)
     chosen = None
     if target_file:
         for v in videos:
@@ -579,7 +592,8 @@ def main() -> int:
     stem = Path(vid_name).stem
     local_vid = WORK_DIR / vid_name
     print(f"Telechargement Drive -> {vid_name} ({int(chosen.get('Size', 0)) / (1024**2):.1f} Mo)...", flush=True)
-    run_cmd(["rclone", "copyto", f"gdrive:{input_dir}/{vid_name}", str(local_vid)])
+    in_flags, in_target = rclone_target(input_id, input_dir, vid_name)
+    run_cmd(["rclone", "copyto", *in_flags, in_target, str(local_vid)])
 
     local_wav = WORK_DIR / "audio_16k.wav"
     run_cmd([
@@ -675,10 +689,10 @@ def main() -> int:
         summary.append(f"- [{r.get('start')}s - {r.get('end')}s] Retire : {r.get('removed_text')} ({r.get('reason')})")
     (out_bundle / "resume_montage.txt").write_text("\n".join(summary), encoding="utf-8")
 
-    dest_remote = f"gdrive:{output_dir}/{folder_name}"
-    print(f"Upload vers {dest_remote}...", flush=True)
-    run_cmd(["rclone", "copy", str(out_bundle), dest_remote])
-    print(f"=== MONTAGE PC ETEINT TERMINE : {dest_remote}/{out_mp4.name} ===", flush=True)
+    out_flags, dest_remote = rclone_target(output_id, output_dir, folder_name)
+    print(f"Upload vers {dest_remote} (root_id={output_id or 'default'})...", flush=True)
+    run_cmd(["rclone", "copy", *out_flags, str(out_bundle), dest_remote])
+    print(f"=== MONTAGE PC ETEINT TERMINE : {folder_name}/{out_mp4.name} ===", flush=True)
     shutil.rmtree(WORK_DIR, ignore_errors=True)
     return 0
 
