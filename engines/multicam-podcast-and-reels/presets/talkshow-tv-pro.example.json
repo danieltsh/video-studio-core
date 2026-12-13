@@ -1,0 +1,40 @@
+{
+  "slug": "exemple-talkshow-tv-ep01",
+  "outputBaseName": "TalkShow_Ep01_Invite",
+  "source": "./rush_4k.MOV",
+  "transcriptJson": "./analysis/transcript_segments.json",
+  "outDir": "./output_talkshow",
+  "fps": 24,
+  "coverFrameSec": 60,
+  "titleLight": "LA PEUR",
+  "titleBold": "EST UN SIGNAL",
+  "location": "STUDIO BRUXELLES",
+  "brand": {
+    "name": "MA CHAINE",
+    "seriesTag": "TALK SHOW  •  EPISODE 01",
+    "primaryColor": "#004E7E"
+  },
+  "guest": {
+    "name": "Alex Martin",
+    "subtitle": "Fondateur Projet X",
+    "lowerThirdSub": "Projet X  •  @alexmartin"
+  },
+  "outroHandles": [
+    "@machaîne",
+    "@alexmartin"
+  ],
+  "cams": {
+    "wide": "scale=1920:1080:flags=lanczos,setsar=1",
+    "wide_med": "crop=iw*0.9:ih*0.9:iw*0.05:ih*0.05,scale=1920:1080:flags=lanczos,setsar=1",
+    "left_mcu": "crop=iw*0.6:ih*0.6:iw*0.05:ih*0.18,scale=1920:1080:flags=lanczos,setsar=1",
+    "right_mcu": "crop=iw*0.6:ih*0.6:iw*0.35:ih*0.18,scale=1920:1080:flags=lanczos,setsar=1"
+  },
+  "blocks": [
+    { "type": "cold_open", "start": 120.0, "end": 132.0, "cam": "left_mcu", "label": "Cold Open accroche" },
+    { "type": "title_card", "bgTime": 45.0, "duration": 4.5, "label": "Carton Titre floute" },
+    { "type": "clip", "start": 5.0, "end": 18.0, "cam": "wide", "lowerThird": true, "label": "Intro & Lower-Third" },
+    { "type": "clip", "start": 18.0, "end": 65.0, "cam": "left_mcu", "label": "Reponse invite" },
+    { "type": "clip", "start": 65.0, "end": 90.0, "cam": "right_mcu", "label": "Relance hote" },
+    { "type": "outro_card", "bgTime": 80.0, "duration": 4.5, "label": "Outro TV floutee" }
+  ]
+}

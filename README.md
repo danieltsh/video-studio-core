@@ -72,6 +72,20 @@ Ouvre ensuite **`http://localhost:3456`** dans ton navigateur.
 
 ---
 
+## Exemple : monter un Talk-Show TV / Podcast 16:9 complet en 1 commande
+
+Le moteur `engines/multicam-podcast-and-reels/scripts/render-talkshow-tv.mjs` produit un montage TV complet (Cold Open, carton titre flouté Gaussian blur, multi-caméra virtuelle 3 angles sur 4K, habillage TV minimaliste, Lower-Third couleur marque, Outro floutée, Cover 16:9 naturelle, sous-titres `.srt` recalés et **archivage automatique dans le Studio Visuel local `http://localhost:3456`**) :
+
+```bash
+# 1. Copier et adapter le plan exemple
+cp engines/multicam-podcast-and-reels/presets/talkshow-tv-pro.example.json mon-episode.json
+
+# 2. Lancer le rendu (colorimetrie 100 % naturelle HDR/SDR + voix pure -14 LUFS)
+node engines/multicam-podcast-and-reels/scripts/render-talkshow-tv.mjs mon-episode.json
+```
+
+Le projet est automatiquement ajouté dans le Studio Visuel (`http://localhost:3456`) pour retoucher coupes, sous-titres ou cover à la main.
+
 ## Exemple : nettoyer une transcription en 1 commande
 
 ```bash
