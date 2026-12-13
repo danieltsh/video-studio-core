@@ -44,16 +44,22 @@ if ($confirm -ne "oui") {
 # Publier une branche epuree sans le workflow prive .github/workflows/cloud-render.yml
 $curBranch = (git rev-parse --abbrev-ref HEAD).Trim()
 $tmpBranch = "public-release-tmp"
-git branch -D $tmpBranch 2>$null | Out-Null
-git checkout -b $tmpBranch | Out-Null
+$ErrorActionPreference = "Continue"
+$exists = git branch --list $tmpBranch
+if ($exists) { git branch -D $tmpBranch | Out-Null }
+git checkout -b $tmpBranch
 if (Test-Path ".github/workflows/cloud-render.yml") {
   git rm -f ".github/workflows/cloud-render.yml" | Out-Null
   git commit -m "chore(public): strip private cloud-render workflow before public release" | Out-Null
 }
 try {
   git push $PublicRemote "$tmpBranch`:$Branch" --force-with-lease
-  Write-Host "Publication publique terminee (zero workflow prive)." -ForegroundColor Green
+  if ($LASTEXITCODE -eq 0) {
+    Write-Host "Publication publique terminee (zero workflow prive)." -ForegroundColor Green
+  } else {
+    Write-Host "Echec du push public (code $LASTEXITCODE)." -ForegroundColor Red
+  }
 } finally {
   git checkout $curBranch | Out-Null
-  git branch -D $tmpBranch 2>$null | Out-Null
+  git branch -D $tmpBranch | Out-Null
 }
