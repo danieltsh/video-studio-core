@@ -31,8 +31,40 @@ export function probeColorSpace(videoPath) {
   }
 }
 
-export function getNaturalVideoEncodeArgs(isHlgHdr = false, { crf = 18, preset = "medium" } = {}) {
+export function hasNvencSupport(codec = "hevc_nvenc", pixFmt = "p010le") {
+  try {
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1",
+        "-c:v", codec, "-pix_fmt", pixFmt, "-f", "null", "-"
+      ],
+      { stdio: "ignore", timeout: 10000 }
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getNaturalVideoEncodeArgs(isHlgHdr = false, { crf = 18, preset = "medium", useNvenc = false } = {}) {
   if (isHlgHdr) {
+    if (useNvenc && hasNvencSupport("hevc_nvenc", "p010le")) {
+      return [
+        "-c:v", "hevc_nvenc",
+        "-profile:v", "main10",
+        "-pix_fmt", "p010le",
+        "-rc", "vbr",
+        "-cq", String(crf + 1),
+        "-preset", "p4",
+        "-tag:v", "hvc1",
+        "-colorspace", "bt2020nc",
+        "-color_trc", "arib-std-b67",
+        "-color_primaries", "bt2020",
+        "-movflags", "+faststart"
+      ];
+    }
     return [
       "-c:v", "libx264",
       "-profile:v", "high10",
@@ -42,6 +74,19 @@ export function getNaturalVideoEncodeArgs(isHlgHdr = false, { crf = 18, preset =
       "-color_primaries", "bt2020",
       "-crf", String(crf),
       "-preset", preset,
+      "-movflags", "+faststart"
+    ];
+  }
+  if (useNvenc && hasNvencSupport("h264_nvenc", "yuv420p")) {
+    return [
+      "-c:v", "h264_nvenc",
+      "-pix_fmt", "yuv420p",
+      "-rc", "vbr",
+      "-cq", String(crf + 1),
+      "-preset", "p4",
+      "-colorspace", "bt709",
+      "-color_trc", "bt709",
+      "-color_primaries", "bt709",
       "-movflags", "+faststart"
     ];
   }
