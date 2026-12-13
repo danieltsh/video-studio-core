@@ -23,6 +23,7 @@ on:
         type: choice
         options:
           - "long à monter"
+          - "Vidéo-voiture"
           - "short à monter"
       target_file:
         description: "Nom exact du fichier (vide = derniere video non montee)"
@@ -72,7 +73,7 @@ jobs:
       GEMINI_MODEL: "gemini-4-hydrogen"
       TARGET_ENGINE: ${{ inputs.engine || 'solo-facecam-short' }}
       SOURCE_CHOICE: ${{ inputs.source_folder || 'short à monter' }}
-      GDRIVE_OUTPUT_ID: "1tKU8-DSrAPcODuzUCjjhVj-Oo0QA-wVN"
+      GDRIVE_OUTPUT_ID: "1tbgoZ18klhNvmOem3sinKyLIheeqwC2T"
       TARGET_FILE: ${{ inputs.target_file || '' }}
       GUEST_NAME: ${{ inputs.guest_name || '' }}
       GUEST_PROJECT: ${{ inputs.guest_project || '' }}
@@ -114,6 +115,8 @@ jobs:
           printf "%s\n" "$RCLONE_CONF" > ~/.config/rclone/rclone.conf
           if [ "$SOURCE_CHOICE" = "long à monter" ]; then
             export GDRIVE_INPUT_ID="18eZzIklceWYA8RH68MAilEcSkZd_Eq2H"
+          elif [ "$SOURCE_CHOICE" = "Vidéo-voiture" ]; then
+            export GDRIVE_INPUT_ID="1MB6Oi-AY2dp6QRf1yzcFhFDoXkLcLRL7"
           else
             export GDRIVE_INPUT_ID="1tPLFj_0RxbFpJ-b0Qw2QM5ALUvaA7Dwv"
           fi
