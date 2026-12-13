@@ -8,9 +8,10 @@ on:
       engine:
         description: "Moteur / Format de rendu"
         required: true
-        default: "solo-facecam-short"
+        default: "podcast-youtube-odoo"
         type: choice
         options:
+          - podcast-youtube-odoo
           - solo-facecam-short
           - youtube-long-4k
           - multicam-podcast-and-reels
@@ -18,13 +19,38 @@ on:
       source_folder:
         description: "Dossier source Google Drive"
         required: true
-        default: "Laviedhom/01 Dany/Vidéos à monter/short à monter"
+        default: "Laviedhom/01 Dany/Vidéos à monter/long à monter"
         type: choice
         options:
-          - "Laviedhom/01 Dany/Vidéos à monter/short à monter"
           - "Laviedhom/01 Dany/Vidéos à monter/long à monter"
+          - "Laviedhom/01 Dany/Vidéos à monter/short à monter"
       target_file:
-        description: "Nom exact d'un fichier (vide = derniere video non montee)"
+        description: "Nom exact du fichier (vide = derniere video non montee)"
+        required: false
+        default: ""
+        type: string
+      guest_name:
+        description: "Nom de l'invite (Odoo / Podcast)"
+        required: false
+        default: ""
+        type: string
+      guest_project:
+        description: "Nom du projet de l'invite (Odoo / Podcast)"
+        required: false
+        default: ""
+        type: string
+      guest_instagram:
+        description: "Lien Instagram de l'invite"
+        required: false
+        default: ""
+        type: string
+      project_instagram:
+        description: "Lien Instagram du projet"
+        required: false
+        default: ""
+        type: string
+      episode_code:
+        description: "Code episode optionnel (ex: Ep06_Odoo, ou vide)"
         required: false
         default: ""
         type: string
@@ -48,6 +74,11 @@ jobs:
       GDRIVE_INPUT_DIR: ${{ inputs.source_folder || 'Laviedhom/01 Dany/Vidéos à monter/short à monter' }}
       GDRIVE_OUTPUT_DIR: "Laviedhom/Montée_Antigravity"
       TARGET_FILE: ${{ inputs.target_file || '' }}
+      GUEST_NAME: ${{ inputs.guest_name || '' }}
+      GUEST_PROJECT: ${{ inputs.guest_project || '' }}
+      GUEST_INSTAGRAM: ${{ inputs.guest_instagram || '' }}
+      PROJECT_INSTAGRAM: ${{ inputs.project_instagram || '' }}
+      EPISODE_CODE: ${{ inputs.episode_code || '' }}
       OUTPUT_QUALITY: ${{ inputs.output_quality || '1080p' }}
       WHISPER_MODEL: "small"
 
@@ -60,12 +91,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Installer FFmpeg, rclone et OpenAI Whisper (CPU leger)
+      - name: Installer FFmpeg, rclone, Pillow et OpenAI Whisper (CPU leger)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg rclone
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
-          pip install -q openai-whisper numpy
+          pip install -q openai-whisper numpy pillow
 
       - name: Verifier scripts
         run: |
